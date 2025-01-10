@@ -28,17 +28,15 @@ public class SVGBase {
         return createParser().parseString(svg)
     }
 
-    public static func getFromResource(media: OhosResource, callback: (SVGBase) -> Unit, abilityContext: AbilityContext): Unit {
-        let resourceManager = ResourceManager.getResourceManager(getStageContext(abilityContext))
-        let value: Array<UInt8> = resourceManager.getMediaContent(media, 0)
+    public static func getFromResource(media: AppResource, callback: (SVGBase) -> Unit, abilityContext: UIAbilityContext): Unit {
+        let value: Array<UInt8> = abilityContext.resourceManager.getMediaContent(media, density: 0)
         let data = String.fromUtf8(value)
         let svgBase = getFromString(data)
         callback(svgBase)
     }
 
-    public static func getFromRawfile(rawfileName: String, callback: (SVGBase) -> Unit, abilityContext: AbilityContext): Unit {
-        let resourceManager = ResourceManager.getResourceManager(getStageContext(abilityContext))
-        let value: Array<UInt8> = resourceManager.getRawFileContent(rawfileName)
+    public static func getFromRawfile(rawfileName: String, callback: (SVGBase) -> Unit, abilityContext: UIAbilityContext): Unit {
+        let value: Array<UInt8> = abilityContext.resourceManager.getRawFileContent(rawfileName)
         let data = String.fromUtf8(value)
         let svgBase = getFromString(data)
         callback(svgBase)
@@ -450,8 +448,8 @@ class CurrentColor <: SvgPaint {
 }
 
 class PaintReference <: SvgPaint {
-    var href: String
-    var fallback: ?SvgPaint
+    var href: String = ""
+    var fallback: ?SvgPaint = Option<SvgPaint>.None
 
     init(href: String, fallback: ?SvgPaint) {
         super()

@@ -176,7 +176,7 @@ public class SVGParserImpl <: SVGParser {
                         throw SVGParseException("Invalid transform list: " + val)
                     }
                     let m: Matrix2D2 = Matrix2D2()
-                    m.setValues(a: a, b: c, c: e, d: b, tx: d / pxTovp, ty: f / pxTovp)
+                    m.setValues(a: a, b: c, c: e, d: b, tx: d, ty: f)
                     matrix.appendMatrix(m)
                 case "translate" =>
                     scan.skipWhitespace()
@@ -187,9 +187,9 @@ public class SVGParserImpl <: SVGParser {
                         throw SVGParseException("Invalid transform list: " + val)
                     }
                     if (ty.isNaN()) {
-                        matrix.translate(tx / pxTovp, y: 0.0)
+                        matrix.translate(tx, y: 0.0)
                     } else {
-                        matrix.translate(tx / pxTovp, y: ty / pxTovp)
+                        matrix.translate(tx, y: ty)
                     }
                 case "scale" =>
                     scan.skipWhitespace()
@@ -679,12 +679,12 @@ public class SVGParserImpl <: SVGParser {
                 case "width" =>
                     obj.width = parseLength(val)
                     if (obj.width.isNegative()) {
-                        throw SVGParseException("Invalid <use> element. width cannot be negative")
+                        throw SVGParseException("Invalid <Image> element. width cannot be negative")
                     }
                 case "height" =>
                     obj.height = parseLength(val)
                     if (obj.height.isNegative()) {
-                        throw SVGParseException("Invalid <use> element. height cannot be negative")
+                        throw SVGParseException("Invalid <Image> element. height cannot be negative")
                     }
                 case "href" => obj.href = val
                 case "preserveAspectRatio" => SVGParserImpl.parsePreserveAspectRatio(obj, val)
@@ -1740,7 +1740,7 @@ public class SVGParserImpl <: SVGParser {
     }
 
     static func parseColour(val: String): Colour {
-        let opt: String = val.toAsciiLower()
+        var opt: String = val.toAsciiLower()
         if (opt == "white") {
             return Colour(Color.WHITE)
         } else if (opt == "black") {
@@ -1754,8 +1754,13 @@ public class SVGParserImpl <: SVGParser {
         } else if (opt == "gray") {
             return Colour(Color.GRAY)
         } else {
-            if (val.startsWith("#") && val.count("#") == 1) {
-                return Colour(Color(UInt32.parse(val.replace("#", "0x"))))
+            if (opt.startsWith("#") && opt.count("#") == 1) {
+                return Colour(Color(UInt32.parse(opt.replace("#", "0x"))))
+            } else if (opt.startsWith("rgb(") && opt.endsWith(")")) {
+                opt = opt.replace("rgb(", "")
+                opt = opt.replace(")", "")
+                let optArr: Array<String> = opt.split(",", removeEmpty: true)
+                return Colour(Color(UInt8.parse(optArr[0]), UInt8.parse(optArr[1]), UInt8.parse(optArr[2])))
             } else {
                 return Colour(Color(0x000000))
             }

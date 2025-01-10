@@ -12,27 +12,42 @@ internal import std.collection.ArrayList
 internal import std.collection.LinkedList
 internal import std.math.*
 internal import encoding.base64.*
-internal import ohos.base.*
-internal import ohos.image.PixelMap
-internal import ohos.image.createPixelMap
-internal import ohos.image.createImageSource
-internal import ohos.image.ImageSource
-internal import ohos.component.*
-internal import ohos.state_manage.*
-internal import ohos.image.PixelMap
-internal import ohos.display.*
-internal import ohos.resource_manager.ResourceManager
-internal import ohos.resource_manager.Resource as OhosResource
-internal import ohos.resource_manager.RawFileDescriptor
-internal import ohos.ability.*
-internal import ohos.hilog.*
-internal import ohos.prompt_action.*
 internal import std.format.*
 internal import std.io.*
+
+internal import tpc.UIKit.*
+internal import tpc.ImageKit.image.*
+internal import tpc.UIKit.display.*
+internal import tpc.AbilityKit.*
+internal import ohos.prompt_action.*
+internal import ohos.base.AppLog
+
 internal import svg.xml.*
 
 extend<T> Option<T> {
     operator func ()(): T {
         this.getOrThrow()
     }
+}
+
+func UInt32ToRGB(i: UInt32): String {
+    "rgb(${(i & 0xFF0000) >> 16},${(i & 0x00ff00) >> 8},${i & 0x0000ff})"
+}
+
+func getContextFont(size: Length, style!: FontStyle = FontStyle.Normal, weight!: FontWeight = FontWeight.Normal, family!: String = "sans-serif"): String {
+    let styleStr: String = match (style) {
+        case FontStyle.Normal => "normal"
+        case FontStyle.Italic => "italic"
+        case _ => "normal"
+    }
+    let weightStr: String = match (weight) {
+        case FontWeight.Normal => "normal"
+        case FontWeight.Bold => "bold"
+        case FontWeight.Bolder => "bolder"
+        case FontWeight.Lighter => "lighter"
+        case FontWeight.Medium => "medium"
+        case FontWeight.Regular => "regular"
+        case _ => "normal"
+    }
+    return styleStr + " " + weightStr + " " + "${size.value}.px " + family
 }

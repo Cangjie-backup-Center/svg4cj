@@ -275,7 +275,7 @@ public class Style {
                         if (style.fontStyle.isSome()) {
                             style.specifiedFlags |= SPECIFIED_FONT_STYLE
                         }
-                    case "text_decoration" =>
+                    case "textdecoration" =>
                         style.textDecoration = parseTextDecoration(val)
                         if (style.textDecoration != "") {
                             style.specifiedFlags |= SPECIFIED_TEXT_DECORATION
@@ -375,7 +375,7 @@ public class Style {
                         style.solidOpacity = parseOpacity(val)
                         style.specifiedFlags |= SPECIFIED_SOLID_OPACITY
 
-                    case "viewport_fill" =>
+                    case "viewport-fill" =>
                         if (val == SVGParserImpl.CURRENTCOLOR) {
                             style.viewportFill = CurrentColor.getInstance()
                         } else {
@@ -386,17 +386,17 @@ public class Style {
                         }
                         style.specifiedFlags |= SPECIFIED_VIEWPORT_FILL
 
-                    case "viewport_fill_opacity" =>
+                    case "viewport-fill_opacity" =>
                         style.viewportFillOpacity = parseOpacity(val)
                         style.specifiedFlags |= SPECIFIED_VIEWPORT_FILL_OPACITY
 
-                    case "vector_effect" =>
+                    case "vector-effect" =>
                         style.vectorEffect = parseVectorEffect(val)
                         if (style.vectorEffect != "") {
                             style.specifiedFlags |= SPECIFIED_VECTOR_EFFECT
                         }
 
-                    case "image_rendering" =>
+                    case "image-rendering" =>
                         style.imageRendering = parseRenderQuality(val)
                         if (style.imageRendering != "") {
                             style.specifiedFlags |= SPECIFIED_IMAGE_RENDERING

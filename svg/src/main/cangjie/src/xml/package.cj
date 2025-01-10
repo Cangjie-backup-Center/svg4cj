@@ -7,6 +7,7 @@ internal import std.collection.*
 internal import std.collection.concurrent.*
 internal import std.sync.*
 internal import std.io.{InputStream, OutputStream}
+internal import std.math.*
 
 public let W3_XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
 

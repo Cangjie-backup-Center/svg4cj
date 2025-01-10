@@ -337,7 +337,7 @@ public class SVGRenderer {
         }
     }
 
-    func renderDocument(document: SVGBase, renderOptions: RenderOptionsBase, context: ?AbilityContext): Future<Unit> {
+    func renderDocument(document: SVGBase, renderOptions: RenderOptionsBase, context: ?UIAbilityContext): Future<Unit> {
         spawn {
             this.document = document
             let rootObj: Svg = document.getRootElement()
@@ -434,7 +434,7 @@ public class SVGRenderer {
         this.state = this.stateStack.popLast() ?? RendererState(Option<RendererState>.None)
     }
 
-    private func renderSvg4(obj: Svg, viewPort: Box, viewBox: Box, p: ?PreserveAspectRatio, context: ?AbilityContext): Unit {
+    private func renderSvg4(obj: Svg, viewPort: Box, viewBox: Box, p: ?PreserveAspectRatio, context: ?UIAbilityContext): Unit {
         var positioning = p
         if (viewPort.width == 0.0 || viewPort.height == 0.0) {
             return
@@ -606,16 +606,16 @@ public class SVGRenderer {
     private func pushLayer(o!: Float64 = 1.0): Bool {
         var opacityAdjustment = o
         if (this.state.style.fillOpacity != 1.0) {
-            this.canvas.getContext().globalAlpha(this.state.style.fillOpacity)
+            this.canvas.getContext().globalAlpha = this.state.style.fillOpacity
         }
         if (opacityAdjustment != 1.0) {
-            this.canvas.getContext().globalAlpha(opacityAdjustment)
+            this.canvas.getContext().globalAlpha = opacityAdjustment
         }
         if (!requiresCompositing() && opacityAdjustment == 1.0) {
             return false
         }
         if (this.state.style.opacity != 1.0) {
-            this.canvas.getContext().globalAlpha(this.state.style.opacity)
+            this.canvas.getContext().globalAlpha = this.state.style.opacity
         }
         this.stateStack.append(this.state)
         this.state = RendererState(this.state)
@@ -650,7 +650,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderChildren(obj: SvgContainer, isContainer: Bool, context: ?AbilityContext): Unit {
+    private func renderChildren(obj: SvgContainer, isContainer: Bool, context: ?UIAbilityContext): Unit {
         if (isContainer) {
             parentPush(obj)
         }
@@ -673,7 +673,7 @@ public class SVGRenderer {
         this.matrixStack.popLast()
     }
 
-    private func render(obj: SvgObject, context: ?AbilityContext): Unit {
+    private func render(obj: SvgObject, context: ?UIAbilityContext): Unit {
         if (!obj.isRender) {
             return
         }
@@ -709,9 +709,9 @@ public class SVGRenderer {
         statePop()
     }
 
-    private func popLayer(obj: SvgElement, context: ?AbilityContext, originalObjBBox!: Box = obj.boundingBox): Unit {
+    private func popLayer(obj: SvgElement, context: ?UIAbilityContext, originalObjBBox!: Box = obj.boundingBox): Unit {
         if (this.state.style.mask != "") {
-            this.canvas.getContext().globalCompositeOperation(CompositeOperation.DestinationIn)
+            this.canvas.getContext().globalCompositeOperation = "destination-in"
             let ref: ?SvgObject = this.document().resolveIRI(this.state.style.mask)
             if (let Some(v) <- ref) {
                 if (let Some(ref) <- v as Mask) {
@@ -728,7 +728,7 @@ public class SVGRenderer {
         this.canvas.restore()
     }
 
-    private func renderMask(mask: Mask, obj: SvgElement, context: ?AbilityContext,
+    private func renderMask(mask: Mask, obj: SvgElement, context: ?UIAbilityContext,
         originalObjBBox!: Box = Box(0.0, 0.0, 200.0, 200.0)): Unit {
         let maskUnitsAreUser: Bool = mask.maskUnitsAreUser
         var w: Float64 = 0.0
@@ -792,14 +792,13 @@ public class SVGRenderer {
         updateStyle(newState, Style.getDefaultStyle())
         let ancestors: ArrayList<SvgElementBase> = ArrayList<SvgElementBase>()
         while (true) {
-            if (let Some(ele) <- obj as SvgElementBase) {
-                ancestors.insert(0, ele)
+            if (obj is SvgElementBase) {
+                ancestors.insert(0, (obj as SvgElementBase)())
             }
-            if (let Some(v) <- obj.parent as SvgObject) {
-                obj = v
-            } else {
+            if (obj.parent.isNone()) {
                 break
             }
+            obj = (obj.parent.getOrThrow() as SvgObject)()
         }
         for (i in 0..ancestors.size) {
             let ancestor = ancestors[i]
@@ -810,7 +809,7 @@ public class SVGRenderer {
         return newState
     }
 
-    private func renderPath(obj: Path2, context: ?AbilityContext): Unit {
+    private func renderPath(obj: Path2, context: ?UIAbilityContext): Unit {
         if (obj.d.isNone()) {
             return
         }
@@ -848,11 +847,15 @@ public class SVGRenderer {
     }
 
     private func checkForGradientsAndPatterns(obj: SvgElement): Unit {
-        if (let Some(fill) <- this.state.style.fill as PaintReference) {
-            decodePaintReference(true, obj.boundingBox, fill)
+        if (let Some(v) <- this.state.style.fill) {
+            if (v is PaintReference) {
+                decodePaintReference(true, obj.boundingBox, (v as PaintReference).getOrThrow())
+            }
         }
-        if (let Some(stroke) <- this.state.style.stroke as PaintReference) {
-            decodePaintReference(false, obj.boundingBox, stroke)
+        if (let Some(j) <- this.state.style.stroke) {
+            if (j is PaintReference) {
+                decodePaintReference(true, obj.boundingBox, (j as PaintReference).getOrThrow())
+            }
         }
     }
 
@@ -941,10 +944,10 @@ public class SVGRenderer {
                 0
             }
             if (i == 0 || offset >= lastOffset) {
-                positions[i] = offset
+                positions.insert(i, offset)
                 lastOffset = offset
             } else {
-                positions[i] = lastOffset
+                positions.insert(i, lastOffset)
             }
             statePush()
             updateStyleForElement(this.state, stop)
@@ -968,7 +971,7 @@ public class SVGRenderer {
             gr.addColorStop(positions[i], colours[i])
         }
         this.state.fillPaint.setGradient(gr)
-        this.canvas.getContext().globalAlpha(this.state.style.fillOpacity)
+        this.canvas.getContext().globalAlpha = this.state.style.fillOpacity
         paint.setAlpha(SVGRenderer.clamp255(this.state.style.fillOpacity))
     }
 
@@ -1131,10 +1134,10 @@ public class SVGRenderer {
                 0
             }
             if (i == 0 || offset >= lastOffset) {
-                positions[i] = offset
+                positions.insert(i, offset)
                 lastOffset = offset
             } else {
-                positions[i] = lastOffset
+                positions.insert(i, lastOffset)
             }
             statePush()
             updateStyleForElement(this.state, stop)
@@ -1157,7 +1160,7 @@ public class SVGRenderer {
             gr.addColorStop(positions[i], colours[i])
         }
         this.state.fillPaint.setGradient(gr)
-        this.canvas.getContext().globalAlpha(this.state.style.fillOpacity)
+        this.canvas.getContext().globalAlpha = this.state.style.fillOpacity
         paint.setAlpha(SVGRenderer.clamp255(this.state.style.fillOpacity))
     }
 
@@ -1191,7 +1194,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderMarkers(obj: GraphicsElement, context: ?AbilityContext): Unit {
+    private func renderMarkers(obj: GraphicsElement, context: ?UIAbilityContext): Unit {
         if (this.state.style.markerStart == "" && this.state.style.markerMid == "" && this.state.style.markerEnd == "") {
             return
         }
@@ -1257,21 +1260,24 @@ public class SVGRenderer {
         }
     }
 
-    private func doFilledPath(obj: SvgElement, path: Path2D, context: ?AbilityContext): Unit {
-        if (let Some(fill) <- this.state.style.fill as PaintReference) {
-            let ref: ?SvgObject = this.document().resolveIRI(fill.href)
-            if (let Some(v) <- ref) {
-                if (let Some(ref) <- v as Pattern) {
-                    let pattern: Pattern = ref
-                    fillWithPattern(obj, path, pattern, context)
-                    return
+    private func doFilledPath(obj: SvgElement, path: Path2D, context: ?UIAbilityContext): Unit {
+        if (let Some(v) <- this.state.style.fill) {
+            if (v is PaintReference) {
+                let fill = (v as PaintReference)()
+                let ref: ?SvgObject = this.document().resolveIRI(fill.href)
+                if (let Some(j) <- ref) {
+                    if (let Some(ref) <- (j as Pattern)) {
+                        let pattern: Pattern = ref
+                        fillWithPattern(obj, path, pattern, context)
+                        return
+                    }
                 }
             }
         }
         this.canvas.drawPath(path, this.state.fillPaint)
     }
 
-    private func fillWithPattern(obj: SvgElement, path: Path2D, pattern: Pattern, context: ?AbilityContext): Unit {
+    private func fillWithPattern(obj: SvgElement, path: Path2D, pattern: Pattern, context: ?UIAbilityContext): Unit {
         let patternUnitsAreUser: Bool = pattern.patternUnitsAreUser
         var x: Float64 = 0.0
         var y: Float64 = 0.0
@@ -1414,7 +1420,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderRect(obj: Rect2, context: ?AbilityContext): Unit {
+    private func renderRect(obj: Rect2, context: ?UIAbilityContext): Unit {
         if (obj.width.isZero() || obj.height.isZero()) {
             return
         }
@@ -1449,7 +1455,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderCircle(obj: Circle2, context: ?AbilityContext): Unit {
+    private func renderCircle(obj: Circle2, context: ?UIAbilityContext): Unit {
         if (obj.r.isZero()) {
             return
         }
@@ -1478,7 +1484,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderEllipse(obj: Ellipse2, context: ?AbilityContext): Unit {
+    private func renderEllipse(obj: Ellipse2, context: ?UIAbilityContext): Unit {
         if (obj.rx.isZero() || obj.ry.isZero()) {
             return
         }
@@ -1507,7 +1513,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderLine(obj: Line2, context: ?AbilityContext): Unit {
+    private func renderLine(obj: Line2, context: ?UIAbilityContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -1593,7 +1599,7 @@ public class SVGRenderer {
         return p
     }
 
-    private func renderPolyLine(obj: PolyLine, context: ?AbilityContext): Unit {
+    private func renderPolyLine(obj: PolyLine, context: ?UIAbilityContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -1669,7 +1675,7 @@ public class SVGRenderer {
         return markers
     }
 
-    private func renderPolygon(obj: Polygon2, context: ?AbilityContext): Unit {
+    private func renderPolygon(obj: Polygon2, context: ?UIAbilityContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -1707,7 +1713,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderText(obj: Text2, context: ?AbilityContext): Unit {
+    private func renderText(obj: Text2, context: ?UIAbilityContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -1748,7 +1754,7 @@ public class SVGRenderer {
         }
     }
 
-    private func processTextChild(obj: SvgObject, textprocessor: TextProcessor, context: ?AbilityContext): Unit {
+    private func processTextChild(obj: SvgObject, textprocessor: TextProcessor, context: ?UIAbilityContext): Unit {
         if (!textprocessor.doTextContainer((obj as TextContainer)())) {
             return
         }
@@ -1954,7 +1960,7 @@ public class SVGRenderer {
         return coords
     }
 
-    private func enumerateTextSpans(obj: TextContainer, textprocessor: TextProcessor, context: ?AbilityContext): Unit {
+    private func enumerateTextSpans(obj: TextContainer, textprocessor: TextProcessor, context: ?UIAbilityContext): Unit {
         if (!display()) {
             return
         }
@@ -2051,7 +2057,7 @@ public class SVGRenderer {
         return result.toString()
     }
 
-    private func renderImage(obj: Image2, context: ?AbilityContext): Unit {
+    private func renderImage(obj: Image2, context: ?UIAbilityContext): Unit {
         if (obj.width.isZero() || obj.height.isZero()) {
             return
         }
@@ -2075,8 +2081,7 @@ public class SVGRenderer {
         }
         let pic: String = checkForImageDataURL(obj.href)
         if (pic == "") {
-            let resourceManager = ResourceManager.getResourceManager(getStageContext(context()))
-            let arr: Array<UInt8> = resourceManager.getRawFileContent(obj.href)
+            let arr: Array<UInt8> = context().resourceManager.getRawFileContent(obj.href)
             let pixelMap: PixelMap = createImageSource(arr).createPixelMap()
             this.canvas.getContext().drawImage(pixelMap, translateX, translateY, obj.width.floatValue(this),
                 obj.height.floatValue(this))
@@ -2115,7 +2120,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderGroup(obj: Group, context: ?AbilityContext): Unit {
+    private func renderGroup(obj: Group, context: ?UIAbilityContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -2131,7 +2136,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderSwitch(obj: Switch, context: ?AbilityContext): Unit {
+    private func renderSwitch(obj: Switch, context: ?UIAbilityContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -2147,7 +2152,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderSwitchChild(obj: Switch, context: ?AbilityContext): Unit {
+    private func renderSwitchChild(obj: Switch, context: ?UIAbilityContext): Unit {
         for (child in obj.getChildren()) {
             if (let Some(conditional) <- child as SvgConditional) {
                 // @ts-ignore
@@ -2163,7 +2168,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderUse(obj: Use, context: ?AbilityContext): Unit {
+    private func renderUse(obj: Use, context: ?UIAbilityContext): Unit {
         if (obj.width.isZero() || obj.height.isZero()) {
             return
         }
@@ -2218,7 +2223,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderSymbol(obj: Symbol, viewPort: Box, context: ?AbilityContext): Unit {
+    private func renderSymbol(obj: Symbol, viewPort: Box, context: ?UIAbilityContext): Unit {
         if (viewPort.width == 0.0 || viewPort.height == 0.0) {
             return
         }
@@ -2246,7 +2251,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderSvg(obj: Svg, viewBox: ?Box, context: ?AbilityContext,
+    private func renderSvg(obj: Svg, viewBox: ?Box, context: ?UIAbilityContext,
         viewPort!: Box = makeViewPort(obj.x, obj.y, obj.width, obj.height),
         p!: ?PreserveAspectRatio = obj.preserveAspectRatio): Unit {
         AppLog.info("Svg render")
@@ -2540,7 +2545,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderMarker(marker: Marker, pos: MarkerVector, context: ?AbilityContext): Unit {
+    private func renderMarker(marker: Marker, pos: MarkerVector, context: ?UIAbilityContext): Unit {
         var angle: Float64 = 0.0
         var unitsScale: Float64
         statePush()
@@ -2654,8 +2659,8 @@ public class SVGRenderer {
 
 public class RendererState {
     var style: Style
-    var hasFill: Bool = false
-    var hasStroke: Bool = true
+    var hasFill: Bool = true
+    var hasStroke: Bool = false
     var viewPort: Box = Box(0.0, 0.0, 0.0, 0.0)
     var viewBox: Box = Box(0.0, 0.0, 0.0, 0.0)
     var fillPaint: Paint
@@ -2712,7 +2717,7 @@ class PlainTextDrawer <: TextProcessor {
 
     public func processText(text: String, state: RendererState, canvas: CanvasImpl): Unit {
         if (!textAnchor.isEmpty()) {
-            let textWidth: Float64 = canvas.getContext().measureText(text).width / pxTovp
+            let textWidth: Float64 = canvas.getContext().measureText(text).width
             if (textAnchor == "middle") {
                 x -= (textWidth / 2.0)
             } else if (textAnchor == "end") {
@@ -2735,7 +2740,7 @@ class PlainTextDrawer <: TextProcessor {
                 canvas.drawText(text, opt, y + dy, state.strokePaint)
             }
         }
-        x += canvas.getContext().measureText(text).width / pxTovp
+        x += canvas.getContext().measureText(text).width
     }
 
     private func visible(state: RendererState): Bool {

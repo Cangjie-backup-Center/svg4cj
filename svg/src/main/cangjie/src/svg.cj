@@ -20,7 +20,7 @@ public class SVG {
         return fut
     }
 
-    public static func getFromResource(media: OhosResource, callback: (SVG) -> Unit, abilityContext: AbilityContext): Future<Unit> {
+    public static func getFromResource(media: AppResource, callback: (SVG) -> Unit, abilityContext: UIAbilityContext): Future<Unit> {
         let fut: Future<Unit> = spawn {
             SVGBase.getFromResource(
                 media,
@@ -35,7 +35,7 @@ public class SVG {
         return fut
     }
 
-    public static func getFromRawfile(rawfileName: String, callback: (SVG) -> Unit, abilityContext: AbilityContext): Future<Unit> {
+    public static func getFromRawfile(rawfileName: String, callback: (SVG) -> Unit, abilityContext: UIAbilityContext): Future<Unit> {
         let fut: Future<Unit> = spawn {
             SVGBase.getFromRawfile(
                 rawfileName,
