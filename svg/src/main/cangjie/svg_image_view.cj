@@ -7,8 +7,6 @@ package svg
 import ohos.state_macro_manage.*
 import ohos.concurrency.*
 
-var pxTovp: Float64 = 0.0
-
 @Component
 public class SVGImageView {
     @State
@@ -16,8 +14,7 @@ public class SVGImageView {
     private var settings: RenderingContextSettings = RenderingContextSettings(antialias: true)
     private let context2D: CanvasRenderingContext2D = CanvasRenderingContext2D(this.settings)
 
-    @Builder
-    func setSvgCanvas(b: Bool) {
+    func build() {
         Canvas(this.context2D).width(100.percent).height(100.percent).onReady(
             {
                 =>
@@ -27,19 +24,6 @@ public class SVGImageView {
                 this.model.doRender(this.model.context, areaChanged: true)
             }
         )
-    }
-
-    func build() {
-        Column {
-            setSvgCanvas(pxTovpRes())
-        }
-    }
-
-    func pxTovpRes(): Bool {
-        let optValue: Float64 = 55.0
-        let res = px2vp(optValue.px).getOrThrow().value
-        pxTovp = optValue / res
-        return true
     }
 }
 
@@ -171,7 +155,7 @@ public class SVGImageViewModel {
         // 根据屏幕分辨率适配
         let targetCompWidth: Float64 = this.viewWidth * px2vp(1.px).getOrThrow().value
         let targetCompHeight: Float64 = this.viewHeight * px2vp(1.px).getOrThrow().value
-        let offContext: OffscreenCanvasRenderingContext2D = OffscreenCanvasRenderingContext2D(targetCompWidth, targetCompHeight, setTings, LengthMetricsUnit.DEFAULT)
+        let offContext: OffscreenCanvasRenderingContext2D = OffscreenCanvasRenderingContext2D(targetCompWidth, targetCompHeight, setTings, unit: LengthMetricsUnit.DEFAULT)
         var minScale: Float64 = 1.0
         let scaleW: Float64 = targetCompWidth / svgRootElement.viewBox.width * 1.0
         let scaleH: Float64 = targetCompHeight / svgRootElement.viewBox.height * 1.0

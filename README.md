@@ -3,9 +3,9 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v0.0.1-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v1.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v0.58.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v1.0.0-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-NA-red" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -56,16 +56,21 @@ Svg4cj是一个SVG图片的解析器和渲染器，解析SVG图片并渲染到�
 
 ### 接口说明
 
-主要类和函数接口说明详见 [API](doc/feature_api.md)
+主要类和函数接口说明详见 [API](https://gitcode.com/Cangjie-TPC/svg4cj/blob/develop/doc/feature_api.md)
 
 ## 使用说明
 
 ### 编译构建
 
-1. 通过module引入
+1. 通过中心仓下载安装
+      ```bash
+      ohpm install @cangjie-tpc/svg
+      ```
+   
+2. 通过module引入
    1. 克隆下载项目
    2. 将svg模块拷贝到应用项目下
-   3. 修改自身应用 entry 下的 oh-package.json5 文件，在 dependencies 字段添加 "svg": "file:../svg"
+   3. 修改自身应用 entry 下的 oh-package.json5 文件，在 dependencies 字段添加 "@cangjie-tpc/svg": "file:../svg"
       ```json
       {
          "name": "entry",
@@ -75,14 +80,15 @@ Svg4cj是一个SVG图片的解析器和渲染器，解析SVG图片并渲染到�
          "author": "",
          "license": "",
         "dependencies": {
-            "svg": "file:../svg"
+            "@cangjie-tpc/svg": "file:../svg"
         }
       }
       ```
-   4. 修改自身应用 entry/src/main/cangjie 下的 cjpm.toml 文件，在 [dependencies] 字段下添加 svg = {path = "../../../../svg/src/main/cangjie", version = "1.0.0"}
+   4. 修改自身应用 entry 下的 cjpm.toml 文件，在 [dependencies] 字段下添加 svg = {path = "${cangjie_tpc_svg}"}
       ```toml
       [dependencies]
-          svg = {path = "../../../../svg/src/main/cangjie", version = "1.0.0"}
+         [dependencies.svg]
+          path = "${cangjie_tpc_svg}"
       ```
    5. 在项目中使用 import svg.* 引用svg项目
       ```cangjie
@@ -90,7 +96,7 @@ Svg4cj是一个SVG图片的解析器和渲染器，解析SVG图片并渲染到�
       ```
    6. 在测试项目时，若使用的是模拟器环境，请在 entry/build-profile.json5 文件的 "cangjieOptions": {} 添加 "abiFilters": ["x86_64"]，如果是真机环境，请将 ["x86_64"] 修改为 ["arm64-v8a"]
 
-2. 把 svg4cj 作为三方库依赖引入
+3. 把 svg4cj 作为三方库依赖引入
     1. 目标工程把 svg4cj 依赖库作为 git submodule 引入
 
     ```
@@ -101,8 +107,9 @@ Svg4cj是一个SVG图片的解析器和渲染器，解析SVG图片并渲染到�
     ```
     2. 修改自身应用 entry/src/main/cangjie 下的 cjpm.toml 文件，添加依赖
     ```toml
-    [dependencies]
-        svg = {path = "../../../../third-party/svg4cj/svg/src/main/cangjie", version = "1.0.0"}
+      [dependencies]
+         [dependencies.svg]
+          path = "${cangjie_tpc_svg}"
      ```
     3. 在项目中使用 svg 组件
        ```cangjie
@@ -133,15 +140,15 @@ class RenderMerman {
 ```
 
 <p align="left">
-<img src="./doc/assets/merman.png" width="30%" >
+<img src="https://raw.gitcode.com/Cangjie-TPC/svg4cj/blobs/e02a325ee62e56321b52dd9bf823d4f1f637f824/merman.png" width="30%" >
 </p>
 
 ## 约束与限制
 
 在下述版本验证通过：
 
-    DevEco Studio 5.0.1 Release
-    Cangjie Support Plugin 5.0.5.306
+    IDE: DevEco Studio 5.1.0 Release(Build Version: 5.1.0.828)
+    Cangjie Support Plugin: DevEco Studio-Cangjie Support Plugin 5.1.0.828
 
 1只支持 SVG 1.1 规范格式图像中的以下元素：
 ```text
@@ -181,7 +188,7 @@ class RenderMerman {
 
 ## 开源协议
 
-本项目基于 [Apache License 2.0](./LICENSE) ，请自由的享受和参与开源。
+本项目基于 [Apache License 2.0](https://gitcode.com/Cangjie-TPC/svg4cj/blob/develop/LICENSE) ，请自由的享受和参与开源。
 
 ## 参与贡献
 
