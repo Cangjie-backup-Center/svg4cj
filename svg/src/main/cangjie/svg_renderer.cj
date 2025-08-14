@@ -337,7 +337,7 @@ public class SVGRenderer {
         }
     }
 
-    func renderDocument(document: SVGBase, renderOptions: RenderOptionsBase, context: ?AbilityContext): Future<Unit> {
+    func renderDocument(document: SVGBase, renderOptions: RenderOptionsBase, context: ?StageContext): Future<Unit> {
         spawn {
             this.document = document
             let rootObj: Svg = document.getRootElement()
@@ -434,7 +434,7 @@ public class SVGRenderer {
         this.state = this.stateStack.removeLast() ?? RendererState(Option<RendererState>.None)
     }
 
-    private func renderSvg4(obj: Svg, viewPort: Box, viewBox: Box, p: ?PreserveAspectRatio, context: ?AbilityContext): Unit {
+    private func renderSvg4(obj: Svg, viewPort: Box, viewBox: Box, p: ?PreserveAspectRatio, context: ?StageContext): Unit {
         var positioning = p
         if (viewPort.width == 0.0 || viewPort.height == 0.0) {
             return
@@ -650,7 +650,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderChildren(obj: SvgContainer, isContainer: Bool, context: ?AbilityContext): Unit {
+    private func renderChildren(obj: SvgContainer, isContainer: Bool, context: ?StageContext): Unit {
         if (isContainer) {
             parentPush(obj)
         }
@@ -673,7 +673,7 @@ public class SVGRenderer {
         this.matrixStack.removeLast()
     }
 
-    private func render(obj: SvgObject, context: ?AbilityContext): Unit {
+    private func render(obj: SvgObject, context: ?StageContext): Unit {
         if (!obj.isRender) {
             return
         }
@@ -709,7 +709,7 @@ public class SVGRenderer {
         statePop()
     }
 
-    private func popLayer(obj: SvgElement, context: ?AbilityContext, originalObjBBox!: Box = obj.boundingBox): Unit {
+    private func popLayer(obj: SvgElement, context: ?StageContext, originalObjBBox!: Box = obj.boundingBox): Unit {
         if (this.state.style.mask != "") {
             this.canvas.getContext().globalCompositeOperation(CompositeOperation.DestinationIn)
             let ref: ?SvgObject = this.document().resolveIRI(this.state.style.mask)
@@ -728,7 +728,7 @@ public class SVGRenderer {
         this.canvas.restore()
     }
 
-    private func renderMask(mask: Mask, obj: SvgElement, context: ?AbilityContext,
+    private func renderMask(mask: Mask, obj: SvgElement, context: ?StageContext,
         originalObjBBox!: Box = Box(0.0, 0.0, 200.0, 200.0)): Unit {
         let maskUnitsAreUser: Bool = mask.maskUnitsAreUser
         var w: Float64 = 0.0
@@ -809,7 +809,7 @@ public class SVGRenderer {
         return newState
     }
 
-    private func renderPath(obj: Path2, context: ?AbilityContext): Unit {
+    private func renderPath(obj: Path2, context: ?StageContext): Unit {
         if (obj.d.isNone()) {
             return
         }
@@ -1194,7 +1194,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderMarkers(obj: GraphicsElement, context: ?AbilityContext): Unit {
+    private func renderMarkers(obj: GraphicsElement, context: ?StageContext): Unit {
         if (this.state.style.markerStart == "" && this.state.style.markerMid == "" && this.state.style.markerEnd == "") {
             return
         }
@@ -1260,7 +1260,7 @@ public class SVGRenderer {
         }
     }
 
-    private func doFilledPath(obj: SvgElement, path: Path2D, context: ?AbilityContext): Unit {
+    private func doFilledPath(obj: SvgElement, path: Path2D, context: ?StageContext): Unit {
         if (let Some(v) <- this.state.style.fill) {
             if (v is PaintReference) {
                 let fill = (v as PaintReference)()
@@ -1277,7 +1277,7 @@ public class SVGRenderer {
         this.canvas.drawPath(path, this.state.fillPaint)
     }
 
-    private func fillWithPattern(obj: SvgElement, path: Path2D, pattern: Pattern, context: ?AbilityContext): Unit {
+    private func fillWithPattern(obj: SvgElement, path: Path2D, pattern: Pattern, context: ?StageContext): Unit {
         let patternUnitsAreUser: Bool = pattern.patternUnitsAreUser
         var x: Float64 = 0.0
         var y: Float64 = 0.0
@@ -1420,7 +1420,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderRect(obj: Rect2, context: ?AbilityContext): Unit {
+    private func renderRect(obj: Rect2, context: ?StageContext): Unit {
         if (obj.width.isZero() || obj.height.isZero()) {
             return
         }
@@ -1455,7 +1455,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderCircle(obj: Circle2, context: ?AbilityContext): Unit {
+    private func renderCircle(obj: Circle2, context: ?StageContext): Unit {
         if (obj.r.isZero()) {
             return
         }
@@ -1484,7 +1484,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderEllipse(obj: Ellipse2, context: ?AbilityContext): Unit {
+    private func renderEllipse(obj: Ellipse2, context: ?StageContext): Unit {
         if (obj.rx.isZero() || obj.ry.isZero()) {
             return
         }
@@ -1513,7 +1513,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderLine(obj: Line2, context: ?AbilityContext): Unit {
+    private func renderLine(obj: Line2, context: ?StageContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -1599,7 +1599,7 @@ public class SVGRenderer {
         return p
     }
 
-    private func renderPolyLine(obj: PolyLine, context: ?AbilityContext): Unit {
+    private func renderPolyLine(obj: PolyLine, context: ?StageContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -1675,7 +1675,7 @@ public class SVGRenderer {
         return markers
     }
 
-    private func renderPolygon(obj: Polygon2, context: ?AbilityContext): Unit {
+    private func renderPolygon(obj: Polygon2, context: ?StageContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -1713,7 +1713,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderText(obj: Text2, context: ?AbilityContext): Unit {
+    private func renderText(obj: Text2, context: ?StageContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -1754,7 +1754,7 @@ public class SVGRenderer {
         }
     }
 
-    private func processTextChild(obj: SvgObject, textprocessor: TextProcessor, context: ?AbilityContext): Unit {
+    private func processTextChild(obj: SvgObject, textprocessor: TextProcessor, context: ?StageContext): Unit {
         if (!textprocessor.doTextContainer((obj as TextContainer)())) {
             return
         }
@@ -1960,7 +1960,7 @@ public class SVGRenderer {
         return coords
     }
 
-    private func enumerateTextSpans(obj: TextContainer, textprocessor: TextProcessor, context: ?AbilityContext): Unit {
+    private func enumerateTextSpans(obj: TextContainer, textprocessor: TextProcessor, context: ?StageContext): Unit {
         if (!display()) {
             return
         }
@@ -2057,7 +2057,7 @@ public class SVGRenderer {
         return result.toString()
     }
 
-    private func renderImage(obj: Image2, context: ?AbilityContext): Unit {
+    private func renderImage(obj: Image2, context: ?StageContext): Unit {
         if (obj.width.isZero() || obj.height.isZero()) {
             return
         }
@@ -2081,7 +2081,8 @@ public class SVGRenderer {
         }
         let pic: String = checkForImageDataURL(obj.href)
         if (pic == "") {
-            let resourceManager = ResourceManager.getResourceManager(getStageContext(context()))
+//            let resourceManager = ResourceManager.getResourceManager(getStageContext(context()))
+            let resourceManager = ResourceManager.getResourceManager(context())
             let arr: Array<UInt8> = resourceManager.getRawFileContent(obj.href)
             let pixelMap: PixelMap = createImageSource(arr).createPixelMap()
             this.canvas.getContext().drawImage(pixelMap, translateX, translateY, obj.width.floatValue(this),
@@ -2121,7 +2122,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderGroup(obj: Group, context: ?AbilityContext): Unit {
+    private func renderGroup(obj: Group, context: ?StageContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -2137,7 +2138,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderSwitch(obj: Switch, context: ?AbilityContext): Unit {
+    private func renderSwitch(obj: Switch, context: ?StageContext): Unit {
         updateStyleForElement(this.state, obj)
         if (!display()) {
             return
@@ -2153,7 +2154,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderSwitchChild(obj: Switch, context: ?AbilityContext): Unit {
+    private func renderSwitchChild(obj: Switch, context: ?StageContext): Unit {
         for (child in obj.getChildren()) {
             if (let Some(conditional) <- (child as SvgConditional)) {
                 // @ts-ignore
@@ -2169,7 +2170,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderUse(obj: Use, context: ?AbilityContext): Unit {
+    private func renderUse(obj: Use, context: ?StageContext): Unit {
         if (obj.width.isZero() || obj.height.isZero()) {
             return
         }
@@ -2224,7 +2225,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderSymbol(obj: Symbol, viewPort: Box, context: ?AbilityContext): Unit {
+    private func renderSymbol(obj: Symbol, viewPort: Box, context: ?StageContext): Unit {
         if (viewPort.width == 0.0 || viewPort.height == 0.0) {
             return
         }
@@ -2252,7 +2253,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderSvg(obj: Svg, viewBox: ?Box, context: ?AbilityContext,
+    private func renderSvg(obj: Svg, viewBox: ?Box, context: ?StageContext,
         viewPort!: Box = makeViewPort(obj.x, obj.y, obj.width, obj.height),
         p!: ?PreserveAspectRatio = obj.preserveAspectRatio): Unit {
         AppLog.info("Svg render")
@@ -2546,7 +2547,7 @@ public class SVGRenderer {
         }
     }
 
-    private func renderMarker(marker: Marker, pos: MarkerVector, context: ?AbilityContext): Unit {
+    private func renderMarker(marker: Marker, pos: MarkerVector, context: ?StageContext): Unit {
         var angle: Float64 = 0.0
         var unitsScale: Float64
         statePush()

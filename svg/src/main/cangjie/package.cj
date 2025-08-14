@@ -29,6 +29,7 @@ internal import ohos.hilog.*
 internal import ohos.prompt_action.*
 internal import std.io.*
 internal import svg.xml.*
+internal import ohos.ark_interop_helper.StageContext
 
 extend<T> Option<T> {
     operator func ()(): T {

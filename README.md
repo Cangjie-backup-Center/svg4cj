@@ -66,81 +66,39 @@ Svg4cj是一个SVG图片的解析器和渲染器，解析SVG图片并渲染到�
       ```bash
       ohpm install @cangjie-tpc/svg
       ```
-   
-2. 通过module引入
-   1. 克隆下载项目
-   2. 将svg模块拷贝到应用项目下
-   3. 修改自身应用 entry 下的 oh-package.json5 文件，在 dependencies 字段添加 "@cangjie-tpc/svg": "file:../svg"
-      ```json
-      {
-         "name": "entry",
-         "version": "1.0.0",
-         "description": "Please describe the basic information.",
-         "main": "",
-         "author": "",
-         "license": "",
-        "dependencies": {
-            "@cangjie-tpc/svg": "file:../svg"
-        }
-      }
-      ```
-   4. 修改自身应用 entry 下的 cjpm.toml 文件，在 [dependencies] 字段下添加 svg = {path = "${cangjie_tpc_svg}"}
-      ```toml
-      [dependencies]
-         [dependencies.svg]
-          path = "${cangjie_tpc_svg}"
-      ```
-   5. 在项目中使用 import svg.* 引用svg项目
-      ```cangjie
-      import svg.*
-      ```
-   6. 在测试项目时，若使用的是模拟器环境，请在 entry/build-profile.json5 文件的 "cangjieOptions": {} 添加 "abiFilters": ["x86_64"]，如果是真机环境，请将 ["x86_64"] 修改为 ["arm64-v8a"]
 
-3. 把 svg4cj 作为三方库依赖引入
-    1. 目标工程把 svg4cj 依赖库作为 git submodule 引入
+2. 在项目中使用 svg 项目
 
-    ```
-    > cd $工程根目录
-    > mkdir third-party
-    > cd third-party
-    > git submodule add "https://gitcode.com/Cangjie-TPC/svg4cj.git"
-    ```
-    2. 修改自身应用 entry/src/main/cangjie 下的 cjpm.toml 文件，添加依赖
-    ```toml
-      [dependencies]
-         [dependencies.svg]
-          path = "${cangjie_tpc_svg}"
-     ```
-    3. 在项目中使用 svg 组件
-       ```cangjie
-       import svg.*
-       ```
+   ```arkts
+   import { SVGImageView, SVGImageViewModel } from '@cangjie-tpc/svg';
+   ```
 
 ### 功能示例
 
-```cangjie
+```ets
 @Entry
-@Component
-class RenderMerman {
-    @State var model: SVGImageViewModel = SVGImageViewModel()
-    var flag: Bool = false
+@ComponentV2
+struct setImageRawFile {
+  @Param cjSVGImageViewModel: SVGImageViewModel = new SVGImageViewModel()
 
-    protected override func aboutToAppear() {
+  aboutToAppear(): void {
+    this.cjSVGImageViewModel.setImageRawfile("3D.svg")
+  }
 
-        // merman.svg 文件存放于 entry/src/main/resources/rawfile 文件夹下
-        this.model.setImageRawfile("merman.svg", globalAbilityContext)
+  build() {
+    Row() {
+      Column() {
+        SVGImageView({ model: this.cjSVGImageViewModel })
+      }
+      .width('100%')
     }
-
-    func build() {
-        Column {
-            SVGImageView(model: this.model)
-        }.width(50.percent).height(70.percent).backgroundColor(Color.WHITE)
-    }
+    .height('100%')
+  }
 }
 ```
 
 <p align="left">
-<img src="https://raw.gitcode.com/Cangjie-TPC/svg4cj/blobs/e02a325ee62e56321b52dd9bf823d4f1f637f824/merman.png" width="30%" >
+<img src="https://raw.gitcode.com/Cangjie-TPC/svg4cj/raw/svg4cj_hybrid_cangjie-plugin-5.1.0.828/doc/assets/3D.png" width="30%" >
 </p>
 
 ## 约束与限制

@@ -6,6 +6,7 @@ package svg
 
 import ohos.state_macro_manage.*
 import ohos.concurrency.*
+import ohos.ark_interop_helper.StageContext
 
 @Component
 public class SVGImageView {
@@ -38,7 +39,7 @@ public class SVGImageViewModel {
     var render: ?SVGRenderer = Option<SVGRenderer>.None
     var viewWidth: Float64 = Float64(getDefaultDisplaySync().width)
     var viewHeight: Float64 = Float64(getDefaultDisplaySync().height)
-    var context: ?AbilityContext = Option<AbilityContext>.None
+    var context: ?StageContext = Option<StageContext>.None
     var scaleX: Float64 = 0.0
     var scaleY: Float64 = 0.0
     var needScale: Bool = true
@@ -48,7 +49,7 @@ public class SVGImageViewModel {
         this.canvas = CanvasImpl(this.context2D)
     }
 
-    public func setSVG(svg: SVG, context: ?AbilityContext, css!: String = this.renderOptions.css): Unit {
+    public func setSVG(svg: SVG, context: ?StageContext, css!: String = this.renderOptions.css): Unit {
         if (context.isSome()) {
             this.context = context
         }
@@ -56,7 +57,7 @@ public class SVGImageViewModel {
         doRender(context)
     }
 
-    public func setCSS(css: String, context: ?AbilityContext): Unit {
+    public func setCSS(css: String, context: ?StageContext): Unit {
         this.renderOptions.css = css
         if (context.isSome()) {
             this.context = context
@@ -64,7 +65,7 @@ public class SVGImageViewModel {
         doRender(context)
     }
 
-    public func setImageResource(resource: OhosResource, context: ?AbilityContext): Unit {
+    public func setImageResource(resource: OhosResource, context: ?StageContext): Unit {
         if (context.isSome()) {
             this.context = context
         }
@@ -80,7 +81,7 @@ public class SVGImageViewModel {
         )
     }
 
-    public func setImageRawfile(filename: String, context: ?AbilityContext): Unit {
+    public func setImageRawfile(filename: String, context: ?StageContext): Unit {
         if (context.isSome()) {
             this.context = context
         }
@@ -96,7 +97,7 @@ public class SVGImageViewModel {
         )
     }
 
-    public func setFromString(data: String, context: ?AbilityContext): Unit {
+    public func setFromString(data: String, context: ?StageContext): Unit {
         if (context.isSome()) {
             this.context = context
         }
@@ -111,7 +112,7 @@ public class SVGImageViewModel {
         )
     }
 
-    public func doRender(context: ?AbilityContext, areaChanged!: Bool = false): Unit {
+    public func doRender(context: ?StageContext, areaChanged!: Bool = false): Unit {
         if (context.isSome()) {
             this.context = context
         }
@@ -138,7 +139,7 @@ public class SVGImageViewModel {
         }
     }
 
-    public func getSVGPixelMap(data: Array<UInt8>, context: ?AbilityContext): PixelMap {
+    public func getSVGPixelMap(data: Array<UInt8>, context: ?StageContext): PixelMap {
         if (context.isSome()) {
             this.context = context
         }

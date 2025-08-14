@@ -1,3 +1,7 @@
+## 1.0.2
+
+- 适配 ArkTS 和 Cangjie 互操作版本
+
 ## 1.0.1
 
 - 适配 cangjie support plugin 5.1.0.828
