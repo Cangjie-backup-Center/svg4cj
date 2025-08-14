@@ -28,16 +28,18 @@ public class SVGBase {
         return createParser().parseString(svg)
     }
 
-    public static func getFromResource(media: OhosResource, callback: (SVGBase) -> Unit, abilityContext: AbilityContext): Unit {
-        let resourceManager = ResourceManager.getResourceManager(getStageContext(abilityContext))
+    public static func getFromResource(media: OhosResource, callback: (SVGBase) -> Unit, stageContext: StageContext): Unit {
+//        let resourceManager = ResourceManager.getResourceManager(getStageContext(StageContext))
+        let resourceManager = ResourceManager.getResourceManager(stageContext)
         let value: Array<UInt8> = resourceManager.getMediaContent(media, 0)
         let data = String.fromUtf8(value)
         let svgBase = getFromString(data)
         callback(svgBase)
     }
 
-    public static func getFromRawfile(rawfileName: String, callback: (SVGBase) -> Unit, abilityContext: AbilityContext): Unit {
-        let resourceManager = ResourceManager.getResourceManager(getStageContext(abilityContext))
+    public static func getFromRawfile(rawfileName: String, callback: (SVGBase) -> Unit, stageContext: StageContext): Unit {
+//        let resourceManager = ResourceManager.getResourceManager(getStageContext(StageContext))
+        let resourceManager = ResourceManager.getResourceManager(stageContext)
         let value: Array<UInt8> = resourceManager.getRawFileContent(rawfileName)
         let data = String.fromUtf8(value)
         let svgBase = getFromString(data)
