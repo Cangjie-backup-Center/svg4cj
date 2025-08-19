@@ -1,7 +1,6 @@
 import { Context } from "@kit.AbilityKit"
 
 export declare class CJSVGImageViewModel {
-    unit8ArrayToString(fileData: Uint8Array): string
     setImageRawfile(filename: string): void
     setFromString(data: string): void
     setCSS(cssValue: string): void

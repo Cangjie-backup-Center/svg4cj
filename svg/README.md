@@ -5,7 +5,7 @@
 <p align="center">
 <img alt="" src="https://img.shields.io/badge/release-v1.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
-<img alt="" src="https://img.shields.io/badge/cjc-v1.0.0-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/cjc-v1.0.1-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjcov-NA-red" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
 </p>
@@ -105,8 +105,8 @@ struct setImageRawFile {
 
 在下述版本验证通过：
 
-    IDE: DevEco Studio 5.1.0 Release(Build Version: 5.1.0.828)
-    Cangjie Support Plugin: DevEco Studio-Cangjie Support Plugin 5.1.0.828
+    IDE: DevEco Studio 5.1.1 Release(Build Version: 5.1.1.823)
+    Cangjie Support Plugin: DevEco Studio-Cangjie Support Plugin 5.1.1.823
 
 1只支持 SVG 1.1 规范格式图像中的以下元素：
 ```text
